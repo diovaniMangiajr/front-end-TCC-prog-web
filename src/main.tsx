@@ -10,6 +10,7 @@ import { Notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
+import { cssVariablesResolver, theme } from './theme/theme';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -24,7 +25,11 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ColorSchemeScript defaultColorScheme="light" />
     <QueryClientProvider client={queryClient}>
-      <MantineProvider defaultColorScheme="light">
+      <MantineProvider
+        theme={theme}
+        cssVariablesResolver={cssVariablesResolver}
+        defaultColorScheme="light"
+      >
         <Notifications position="top-right" autoClose={4000} />
         <ModalsProvider>
           <BrowserRouter>

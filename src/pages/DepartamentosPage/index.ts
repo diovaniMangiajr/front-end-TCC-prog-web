@@ -1,0 +1,1 @@
+export { DepartamentosPage } from './DepartamentosPage';

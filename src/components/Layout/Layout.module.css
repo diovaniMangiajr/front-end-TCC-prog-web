@@ -1,0 +1,41 @@
+.navbar {
+  background-color: var(--app-surface);
+  border-right: 1px solid var(--app-border);
+}
+
+.header {
+  background-color: var(--app-surface);
+  border-bottom: 1px solid var(--app-border);
+}
+
+.brandBox {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.brandIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background-color: var(--app-brand-accent);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.navItem {
+  border-radius: var(--mantine-radius-md);
+  font-weight: 500;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.navItem:hover {
+  background-color: var(--app-surface-hover);
+}

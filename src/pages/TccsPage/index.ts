@@ -1,0 +1,1 @@
+export { TccsPage } from './TccsPage';
