@@ -29,6 +29,7 @@ export function KpiCard({
 }: KpiCardProps) {
   return (
     <Card
+      component="article"
       p="md"
       className={classes.kpiCard}
       onClick={onClick}

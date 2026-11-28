@@ -55,6 +55,7 @@ export function DataTable<T>({
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(defaultPageSize);
 
+  // Ordenação no cliente com collation pt-BR para respeitar acentuação e maiúsculas/minúsculas.
   const sortedData = useMemo(() => {
     if (!sortKey) return data;
     const column = columns.find((col) => col.key === sortKey);
@@ -77,6 +78,7 @@ export function DataTable<T>({
     });
   }, [columns, data, sortDirection, sortKey]);
 
+  // Evita ficar em uma página inexistente quando filtros reduzem a quantidade de registros.
   const totalPages = Math.max(1, Math.ceil(sortedData.length / pageSize));
   const safePage = Math.min(page, totalPages);
 
@@ -252,7 +254,14 @@ export function DataTable<T>({
         </Table>
       </Table.ScrollContainer>
 
-      <Group justify="space-between" align="center" wrap="wrap" gap="sm" className={classes.footer}>
+      <Group
+        component="footer"
+        justify="space-between"
+        align="center"
+        wrap="wrap"
+        gap="sm"
+        className={classes.footer}
+      >
         <Group gap="sm" align="center">
           <Text size="xs" c="dimmed">
             Exibindo {startIndex}–{endIndex} de {sortedData.length} registros

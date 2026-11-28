@@ -25,6 +25,10 @@ function normalizeValue(value: unknown): string {
   return '';
 }
 
+/**
+ * Normaliza respostas de erro do Django REST Framework (detail, non_field_errors ou
+ * dicionário de erros por campo) em uma mensagem amigável + mapa fieldErrors.
+ */
 export function parseDrfError(error: unknown): ParsedDrfError {
   if (!axios.isAxiosError(error)) {
     if (error instanceof Error && error.message) {

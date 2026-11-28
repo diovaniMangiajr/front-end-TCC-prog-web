@@ -41,6 +41,7 @@ export function TccsPage() {
     isLoading: lookupsLoading,
   } = useLookups();
 
+  // Busca textual roda no servidor (?search=); demais filtros são aplicados no cliente via lookups.
   const tccsQuery = useQuery({
     queryKey: queryKeys.tccs(filters.search || undefined),
     queryFn: () => listarTccs(filters.search || undefined),
@@ -107,6 +108,7 @@ export function TccsPage() {
     ]);
   };
 
+  // O backend não expõe endpoint bulk; Promise.allSettled garante feedback mesmo em falhas parciais.
   const handleBulkStatusChange = async (newStatus: StatusTCC) => {
     if (validSelectedIds.length === 0) return;
 

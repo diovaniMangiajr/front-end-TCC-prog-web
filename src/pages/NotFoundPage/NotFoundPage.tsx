@@ -6,12 +6,14 @@ export function NotFoundPage() {
   const navigate = useNavigate();
 
   return (
-    <Card p="xl" maw={520} mx="auto" mt="xl">
+    <Card component="section" aria-labelledby="titulo-404" p="xl" maw={520} mx="auto" mt="xl">
       <Stack align="center" gap="sm" ta="center">
         <Text fz={42} fw={700} c="dimmed" className="mono" lh={1}>
           404
         </Text>
-        <Title order={2}>Página não encontrada</Title>
+        <Title order={2} id="titulo-404">
+          Página não encontrada
+        </Title>
         <Text size="sm" c="dimmed">
           O endereço acessado não existe ou foi movido.
         </Text>

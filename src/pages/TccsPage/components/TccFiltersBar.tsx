@@ -71,7 +71,7 @@ export function TccFiltersBar({
   }));
 
   return (
-    <Card p="md">
+    <Card component="section" role="search" aria-label="Filtros de busca de TCCs" p="md">
       <Stack gap="sm">
         <Group gap="sm" wrap="wrap" align="center">
           <SearchInput
