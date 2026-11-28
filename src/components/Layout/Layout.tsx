@@ -69,11 +69,15 @@ export function Layout() {
   const pageTitle = getPageTitle(location.pathname);
 
   return (
-    <AppShell
-      header={{ height: 60 }}
-      navbar={{ width: 248, breakpoint: 'sm', collapsed: { mobile: !mobileOpened } }}
-      padding="lg"
-    >
+    <>
+      <a href="#main-content" className="skipLink">
+        Pular para o conteúdo principal
+      </a>
+      <AppShell
+        header={{ height: 60 }}
+        navbar={{ width: 248, breakpoint: 'sm', collapsed: { mobile: !mobileOpened } }}
+        padding={{ base: 'sm', sm: 'lg' }}
+      >
       <AppShell.Header className={classes.header}>
         <Group h="100%" px="md" justify="space-between" wrap="nowrap">
           <Group gap="sm" wrap="nowrap">
@@ -128,7 +132,7 @@ export function Layout() {
           <Divider my="sm" />
         </AppShell.Section>
 
-        <AppShell.Section grow>
+        <AppShell.Section grow component="nav" aria-label="Menu principal">
           <Stack gap={4}>
             <Text size="xs" fw={600} c="dimmed" px="xs" py={4} tt="uppercase" lts={0.5}>
               Navegação
@@ -146,6 +150,7 @@ export function Layout() {
                   label={item.label}
                   leftSection={<Icon size={17} stroke={1.8} />}
                   active={isActive}
+                  aria-current={isActive ? 'page' : undefined}
                   onClick={() => handleNavigate(item.path)}
                   className={classes.navItem}
                 />
@@ -155,11 +160,12 @@ export function Layout() {
         </AppShell.Section>
       </AppShell.Navbar>
 
-      <AppShell.Main>
+      <AppShell.Main id="main-content" tabIndex={-1}>
         <Container size="xl" px={0}>
           <Outlet />
         </Container>
       </AppShell.Main>
     </AppShell>
+    </>
   );
 }

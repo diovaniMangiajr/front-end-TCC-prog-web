@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { Button, Paper, Skeleton, Stack, Text } from '@mantine/core';
+import { Button, Group, Paper, Skeleton, Stack, Text } from '@mantine/core';
 import { IconAlertCircle, IconFolderOff, IconRefresh } from '@tabler/icons-react';
 import classes from './StateFeedback.module.css';
 
@@ -9,11 +9,26 @@ interface LoadingStateProps {
 
 export function LoadingState({ rows = 5 }: LoadingStateProps) {
   return (
-    <Stack gap="sm" py="sm">
-      {Array.from({ length: rows }).map((_, index) => (
-        <Skeleton key={index} height={38} radius="sm" />
-      ))}
-    </Stack>
+    <Paper
+      p="md"
+      withBorder
+      radius="md"
+      role="status"
+      aria-busy="true"
+      aria-label="Carregando dados"
+    >
+      <Stack gap="sm">
+        <Group gap="md">
+          <Skeleton height={16} width="32%" radius="sm" />
+          <Skeleton height={16} width="20%" radius="sm" />
+          <Skeleton height={16} width="18%" radius="sm" />
+          <Skeleton height={16} width="14%" radius="sm" />
+        </Group>
+        {Array.from({ length: rows }).map((_, index) => (
+          <Skeleton key={index} height={42} radius="sm" />
+        ))}
+      </Stack>
+    </Paper>
   );
 }
 
