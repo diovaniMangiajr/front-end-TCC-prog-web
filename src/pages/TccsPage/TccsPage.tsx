@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ActionIcon, Button, Group, Stack, Text, Title, Tooltip } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconFileTypePdf, IconFilterOff } from '@tabler/icons-react';
+import { IconDownload, IconFileTypePdf, IconFilterOff } from '@tabler/icons-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../../api/client';
 import { alterarStatusTcc, excluirTcc, listarTccs } from '../../api/tccs';
@@ -12,6 +12,7 @@ import { useLookups } from '../../hooks/useLookups';
 import { IDIOMA_LABELS, STATUS_LABELS, StatusTCC, TIPO_LABELS } from '../../types/choices';
 import { TCC } from '../../types/entities';
 import { getErrorMessage } from '../../utils/drfErrors';
+import { baixarCsv } from '../../utils/exportarCsv';
 import { notifyError, notifyInfo, notifySuccess } from '../../utils/notify';
 import { TccBulkActionsBar } from './components/TccBulkActionsBar';
 import { TccFiltersBar } from './components/TccFiltersBar';
@@ -40,6 +41,7 @@ export function TccsPage() {
     isLoading: lookupsLoading,
   } = useLookups();
 
+  // Busca textual roda no servidor (?search=); demais filtros são aplicados no cliente via lookups.
   const tccsQuery = useQuery({
     queryKey: queryKeys.tccs(filters.search || undefined),
     queryFn: () => listarTccs(filters.search || undefined),
@@ -106,6 +108,7 @@ export function TccsPage() {
     ]);
   };
 
+  // O backend não expõe endpoint bulk; Promise.allSettled garante feedback mesmo em falhas parciais.
   const handleBulkStatusChange = async (newStatus: StatusTCC) => {
     if (validSelectedIds.length === 0) return;
 
@@ -313,19 +316,85 @@ export function TccsPage() {
     ],
   );
 
+  const handleExportarCsv = () => {
+    if (filteredTccs.length === 0) return;
+
+    const cabecalhos = [
+      'Título',
+      'Aluno',
+      'Matrícula',
+      'Curso',
+      'Código do Curso',
+      'Orientador',
+      'Coorientador',
+      'Departamento',
+      'Unidade Acadêmica',
+      'Tipo',
+      'Idioma',
+      'Semestre',
+      'Status',
+      'Palavras-chave',
+    ];
+
+    const linhas = filteredTccs.map((tcc) => {
+      const aluno = alunosById.get(tcc.aluno);
+      const curso = getCursoByAlunoId(tcc.aluno);
+      const orientador = professoresById.get(tcc.orientador);
+      const coorientador = tcc.coorientador ? professoresById.get(tcc.coorientador) : undefined;
+      const departamento = getDepartamentoByProfessorId(tcc.orientador);
+      const unidade = getUnidadeByProfessorId(tcc.orientador);
+
+      return [
+        tcc.titulo,
+        aluno?.nome ?? '',
+        aluno?.matricula ?? '',
+        curso?.nome ?? '',
+        curso?.codigo ?? '',
+        orientador?.nome ?? '',
+        coorientador?.nome ?? '',
+        departamento?.nome ?? '',
+        unidade?.nome ?? '',
+        tcc.tipo_display || TIPO_LABELS[tcc.tipo],
+        tcc.idioma_display || IDIOMA_LABELS[tcc.idioma],
+        tcc.semestre_letivo_defesa ?? '',
+        tcc.status_display || STATUS_LABELS[tcc.status],
+        tcc.palavras_chave,
+      ];
+    });
+
+    const dataHoje = new Date().toISOString().slice(0, 10);
+    baixarCsv(`tccs-filtrados-${dataHoje}.csv`, cabecalhos, linhas);
+    notifySuccess(
+      'Exportação concluída',
+      `${filteredTccs.length} ${filteredTccs.length === 1 ? 'TCC exportado' : 'TCCs exportados'} em CSV.`,
+    );
+  };
+
   const totalCount = tccsQuery.data?.length ?? 0;
 
   return (
-    <Stack gap="md">
-      <Group justify="space-between" align="flex-end" wrap="wrap" gap="sm">
+    <Stack gap="md" component="section" aria-labelledby="titulo-listagem-tccs">
+      <Group justify="space-between" align="flex-end" wrap="wrap" gap="sm" component="header">
         <div>
-          <Title order={2}>Trabalhos de Conclusão de Curso</Title>
+          <Title order={2} id="titulo-listagem-tccs">
+            Trabalhos de Conclusão de Curso
+          </Title>
           <Text size="sm" c="dimmed">
             {tccsQuery.isLoading
               ? 'Carregando trabalhos cadastrados...'
               : `${filteredTccs.length} de ${totalCount} ${totalCount === 1 ? 'TCC encontrado' : 'TCCs encontrados'}`}
           </Text>
         </div>
+
+        <Button
+          variant="outline"
+          size="sm"
+          leftSection={<IconDownload size={16} />}
+          onClick={handleExportarCsv}
+          disabled={tccsQuery.isLoading || lookupsLoading || filteredTccs.length === 0}
+        >
+          Exportar CSV
+        </Button>
       </Group>
 
       <TccFiltersBar

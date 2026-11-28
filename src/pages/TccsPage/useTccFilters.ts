@@ -29,6 +29,10 @@ const FILTER_KEYS: TccFilterKey[] = [
   'unidade',
 ];
 
+/**
+ * Sincroniza busca e filtros de TCCs com os parâmetros da URL (query string),
+ * usando replace: true para não poluir o histórico do navegador a cada ajuste.
+ */
 export function useTccFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
 

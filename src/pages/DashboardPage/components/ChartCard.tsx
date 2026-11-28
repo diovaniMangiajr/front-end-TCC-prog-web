@@ -18,9 +18,9 @@ export function ChartCard({
   children,
 }: ChartCardProps) {
   return (
-    <Card p="lg" className={classes.chartCard}>
+    <Card component="article" p="lg" className={classes.chartCard}>
       <Stack gap="xs" h="100%">
-        <div>
+        <header>
           <Text fw={600} size="sm">
             {title}
           </Text>
@@ -29,7 +29,7 @@ export function ChartCard({
               {subtitle}
             </Text>
           ) : null}
-        </div>
+        </header>
 
         {isEmpty ? (
           <Stack align="center" justify="center" mih={200}>

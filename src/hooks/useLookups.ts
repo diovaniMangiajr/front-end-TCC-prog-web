@@ -16,6 +16,10 @@ import {
 
 const LOOKUP_STALE_TIME = 5 * 60 * 1000;
 
+/**
+ * Carrega em paralelo as 5 entidades auxiliares e as indexa em Map por ID (lookup O(1))
+ * para resolver relacionamentos de FKs nas tabelas, filtros e gráficos sem requisições extras.
+ */
 export function useLookups() {
   const [unidadesQuery, departamentosQuery, cursosQuery, alunosQuery, professoresQuery] =
     useQueries({

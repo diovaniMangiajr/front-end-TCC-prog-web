@@ -48,16 +48,20 @@ import { ChartCard } from './components/ChartCard';
 import { KpiCard } from './components/KpiCard';
 import { RankingBarChart, RankingItem } from './components/RankingBarChart';
 
-function sortEntriesDesc(record: Record<string, number> | undefined): RankingItem[] {
-  if (!record) return [];
-  return Object.entries(record)
+/** Ordena registros do maior para o menor total (desempate alfabético em pt-BR). */
+function ordenarPorTotalDesc(registro: Record<string, number> | undefined): RankingItem[] {
+  if (!registro) return [];
+  return Object.entries(registro)
     .map(([name, total]) => ({ name, total }))
     .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name, 'pt-BR'));
 }
 
-function sortSemestresChrono(record: Record<string, number> | undefined): RankingItem[] {
-  if (!record) return [];
-  return Object.entries(record)
+/** Garante ordem cronológica dos semestres ('2020/1' -> '2026/1'), já que o backend retorna sem ordenação garantida. */
+function ordenarSemestresCronologicamente(
+  registro: Record<string, number> | undefined,
+): RankingItem[] {
+  if (!registro) return [];
+  return Object.entries(registro)
     .map(([name, total]) => ({ name, total }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -89,10 +93,11 @@ export function DashboardPage() {
     [],
   );
 
-  const goToTccs = (paramKey?: string, paramValue?: string | number) => {
-    if (paramKey && paramValue !== undefined && paramValue !== '') {
-      const qs = new URLSearchParams({ [paramKey]: String(paramValue) });
-      navigate(`/tccs?${qs.toString()}`);
+  // Navega para /tccs aplicando o filtro selecionado no gráfico (drill-down via query string).
+  const navegarParaTccs = (chave?: string, valor?: string | number) => {
+    if (chave && valor !== undefined && valor !== '') {
+      const params = new URLSearchParams({ [chave]: String(valor) });
+      navigate(`/tccs?${params.toString()}`);
     } else {
       navigate('/tccs');
     }
@@ -107,7 +112,10 @@ export function DashboardPage() {
 
   const stats = statsQuery.data;
 
-  const porSemestreData = useMemo(() => sortSemestresChrono(stats?.por_semestre), [stats]);
+  const porSemestreData = useMemo(
+    () => ordenarSemestresCronologicamente(stats?.por_semestre),
+    [stats],
+  );
   const porStatusData = useMemo(() => {
     if (!stats?.por_status) return [];
     return Object.entries(stats.por_status).map(([name, total]) => {
@@ -121,19 +129,22 @@ export function DashboardPage() {
     });
   }, [primaryColor, stats, statusColors, statusLabelToCode]);
 
-  const porTipoData = useMemo(() => sortEntriesDesc(stats?.por_tipo), [stats]);
-  const porIdiomaData = useMemo(() => sortEntriesDesc(stats?.por_idioma), [stats]);
-  const porCursoData = useMemo(() => sortEntriesDesc(stats?.por_curso), [stats]);
+  const porTipoData = useMemo(() => ordenarPorTotalDesc(stats?.por_tipo), [stats]);
+  const porIdiomaData = useMemo(() => ordenarPorTotalDesc(stats?.por_idioma), [stats]);
+  const porCursoData = useMemo(() => ordenarPorTotalDesc(stats?.por_curso), [stats]);
   const porOrientadorData = useMemo(
-    () => sortEntriesDesc(stats?.por_orientador).slice(0, 10),
+    () => ordenarPorTotalDesc(stats?.por_orientador).slice(0, 10),
     [stats],
   );
   const porCoorientadorData = useMemo(
-    () => sortEntriesDesc(stats?.por_coorientador).slice(0, 10),
+    () => ordenarPorTotalDesc(stats?.por_coorientador).slice(0, 10),
     [stats],
   );
-  const porDepartamentoData = useMemo(() => sortEntriesDesc(stats?.por_departamento), [stats]);
-  const porUnidadeData = useMemo(() => sortEntriesDesc(stats?.por_unidade_academica), [stats]);
+  const porDepartamentoData = useMemo(() => ordenarPorTotalDesc(stats?.por_departamento), [stats]);
+  const porUnidadeData = useMemo(
+    () => ordenarPorTotalDesc(stats?.por_unidade_academica),
+    [stats],
+  );
 
   if (statsQuery.isLoading) {
     return (
@@ -172,10 +183,12 @@ export function DashboardPage() {
     totalGeral > 0 ? `${((totalAprovados / totalGeral) * 100).toFixed(1)}% do total` : '0% do total';
 
   return (
-    <Stack gap="lg">
-      <Group justify="space-between" align="flex-end" wrap="wrap" gap="sm">
+    <Stack gap="lg" component="section" aria-labelledby="titulo-dashboard">
+      <Group justify="space-between" align="flex-end" wrap="wrap" gap="sm" component="header">
         <div>
-          <Title order={2}>Dashboard de TCCs</Title>
+          <Title order={2} id="titulo-dashboard">
+            Dashboard de TCCs
+          </Title>
           <Text size="sm" c="dimmed">
             Clique em qualquer indicador ou gráfico para filtrar a listagem de TCCs.
           </Text>
@@ -183,21 +196,26 @@ export function DashboardPage() {
         <Button
           variant="light"
           rightSection={<IconArrowRight size={16} />}
-          onClick={() => goToTccs()}
+          onClick={() => navegarParaTccs()}
         >
           Ver todos os TCCs
         </Button>
       </Group>
 
       {/* KPIs */}
-      <SimpleGrid cols={{ base: 1, xs: 2, lg: 4 }} spacing="md">
+      <SimpleGrid
+        cols={{ base: 1, xs: 2, lg: 4 }}
+        spacing="md"
+        component="section"
+        aria-label="Indicadores principais"
+      >
         <KpiCard
           label="Total de TCCs"
           value={totalGeral}
           subtitle="Todos os registros"
           icon={<IconBook2 size={18} />}
           accentColor={primaryColor}
-          onClick={() => goToTccs()}
+          onClick={() => navegarParaTccs()}
         />
         <KpiCard
           label="Aprovados"
@@ -205,7 +223,7 @@ export function DashboardPage() {
           subtitle={pctAprovados}
           icon={<IconCheck size={18} />}
           accentColor={statusColors['2']}
-          onClick={() => goToTccs('status', '2')}
+          onClick={() => navegarParaTccs('status', '2')}
         />
         <KpiCard
           label="Enviados"
@@ -213,7 +231,7 @@ export function DashboardPage() {
           subtitle="Aguardando avaliação"
           icon={<IconSend size={18} />}
           accentColor={statusColors['1']}
-          onClick={() => goToTccs('status', '1')}
+          onClick={() => navegarParaTccs('status', '1')}
         />
         <KpiCard
           label="Em Elaboração"
@@ -221,7 +239,7 @@ export function DashboardPage() {
           subtitle="Acompanhamento ativo"
           icon={<IconClock size={18} />}
           accentColor={statusColors['0']}
-          onClick={() => goToTccs('status', '0')}
+          onClick={() => navegarParaTccs('status', '0')}
         />
       </SimpleGrid>
 
@@ -254,7 +272,7 @@ export function DashboardPage() {
                   style={{ cursor: 'pointer' }}
                   onClick={(entry) => {
                     const payload = entry?.payload as RankingItem | undefined;
-                    if (payload?.name) goToTccs('semestre', payload.name);
+                    if (payload?.name) navegarParaTccs('semestre', payload.name);
                   }}
                 />
               </BarChart>
@@ -282,7 +300,7 @@ export function DashboardPage() {
                   style={{ cursor: 'pointer' }}
                   onClick={(entry) => {
                     const payload = entry?.payload as { code?: StatusTCC } | undefined;
-                    if (payload?.code) goToTccs('status', payload.code);
+                    if (payload?.code) navegarParaTccs('status', payload.code);
                   }}
                 >
                   {porStatusData.map((entry) => (
@@ -317,7 +335,7 @@ export function DashboardPage() {
           borderColor={borderColor}
           onItemClick={(item) => {
             const code = tipoLabelToCode.get(item.name);
-            if (code) goToTccs('tipo', code);
+            if (code) navegarParaTccs('tipo', code);
           }}
         />
 
@@ -332,7 +350,7 @@ export function DashboardPage() {
           borderColor={borderColor}
           onItemClick={(item) => {
             const code = idiomaLabelToCode.get(item.name);
-            if (code) goToTccs('idioma', code);
+            if (code) navegarParaTccs('idioma', code);
           }}
         />
       </SimpleGrid>
@@ -350,7 +368,7 @@ export function DashboardPage() {
           borderColor={borderColor}
           onItemClick={(item) => {
             const curso = cursos.find((c) => c.nome === item.name);
-            if (curso) goToTccs('curso', curso.id);
+            if (curso) navegarParaTccs('curso', curso.id);
           }}
         />
 
@@ -365,7 +383,7 @@ export function DashboardPage() {
           borderColor={borderColor}
           onItemClick={(item) => {
             const dep = departamentos.find((d) => d.nome === item.name);
-            if (dep) goToTccs('departamento', dep.id);
+            if (dep) navegarParaTccs('departamento', dep.id);
           }}
         />
       </SimpleGrid>
@@ -383,7 +401,7 @@ export function DashboardPage() {
           borderColor={borderColor}
           onItemClick={(item) => {
             const unidade = unidades.find((u) => u.nome === item.name);
-            if (unidade) goToTccs('unidade', unidade.id);
+            if (unidade) navegarParaTccs('unidade', unidade.id);
           }}
         />
 
@@ -398,7 +416,7 @@ export function DashboardPage() {
           borderColor={borderColor}
           onItemClick={(item) => {
             const prof = professores.find((p) => p.nome === item.name);
-            if (prof) goToTccs('orientador', prof.id);
+            if (prof) navegarParaTccs('orientador', prof.id);
           }}
         />
 
@@ -413,7 +431,7 @@ export function DashboardPage() {
           borderColor={borderColor}
           onItemClick={(item) => {
             const prof = professores.find((p) => p.nome === item.name);
-            if (prof) goToTccs('coorientador', prof.id);
+            if (prof) navegarParaTccs('coorientador', prof.id);
           }}
         />
       </SimpleGrid>
