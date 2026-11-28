@@ -1,0 +1,7 @@
+.stateBox {
+  border: 1px dashed var(--app-border);
+  border-radius: var(--mantine-radius-md);
+  padding: 36px 20px;
+  text-align: center;
+  background-color: var(--app-surface);
+}
