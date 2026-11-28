@@ -1,0 +1,35 @@
+.kpiCard {
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-border);
+  transition:
+    border-color 150ms ease,
+    transform 150ms ease,
+    box-shadow 150ms ease;
+  cursor: pointer;
+}
+
+.kpiCard:hover {
+  border-color: var(--app-brand-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.kpiCard:focus-visible {
+  outline: 2px solid var(--app-brand-accent);
+  outline-offset: 2px;
+}
+
+.chartCard {
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-border);
+}
+
+.iconBox {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
