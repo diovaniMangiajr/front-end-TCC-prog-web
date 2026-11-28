@@ -1,0 +1,25 @@
+.wrapper {
+  background-color: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--mantine-radius-md);
+  overflow: hidden;
+}
+
+.sortableHeader {
+  cursor: pointer;
+  user-select: none;
+  transition: color 120ms ease;
+}
+
+.sortableHeader:hover {
+  color: var(--app-brand-accent);
+}
+
+.footer {
+  padding: 12px 16px;
+  border-top: 1px solid var(--app-border);
+}
+
+.selectedRow {
+  background-color: color-mix(in srgb, var(--app-brand-accent) 10%, transparent);
+}
