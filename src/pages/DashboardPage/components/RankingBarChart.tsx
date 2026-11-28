@@ -1,4 +1,5 @@
 import { Box } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 import {
   Bar,
   BarChart,
@@ -42,7 +43,10 @@ export function RankingBarChart({
   borderColor,
   onItemClick,
 }: RankingBarChartProps) {
+  const isMobile = useMediaQuery('(max-width: 48em)');
   const chartHeight = Math.max(220, Math.min(data.length * 36 + 32, 380));
+  const yAxisWidth = isMobile ? 110 : 150;
+  const maxLabelChars = isMobile ? 16 : 24;
 
   return (
     <ChartCard title={title} subtitle={subtitle} isEmpty={data.length === 0}>
@@ -58,10 +62,10 @@ export function RankingBarChart({
             <YAxis
               type="category"
               dataKey="name"
-              width={150}
+              width={yAxisWidth}
               stroke={textColor}
               fontSize={12}
-              tickFormatter={(val: string) => truncateLabel(val)}
+              tickFormatter={(val: string) => truncateLabel(val, maxLabelChars)}
             />
             <Tooltip
               contentStyle={{

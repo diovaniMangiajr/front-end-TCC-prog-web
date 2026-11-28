@@ -165,6 +165,26 @@ export function DataTable<T>({
                     ta={col.align}
                     className={isSortable ? classes.sortableHeader : undefined}
                     onClick={isSortable ? () => handleSort(col.key) : undefined}
+                    tabIndex={isSortable ? 0 : undefined}
+                    aria-sort={
+                      isSortable
+                        ? isSorted
+                          ? sortDirection === 'asc'
+                            ? 'ascending'
+                            : 'descending'
+                          : 'none'
+                        : undefined
+                    }
+                    onKeyDown={
+                      isSortable
+                        ? (event) => {
+                            if (event.key === 'Enter' || event.key === ' ') {
+                              event.preventDefault();
+                              handleSort(col.key);
+                            }
+                          }
+                        : undefined
+                    }
                   >
                     {isSortable ? (
                       <Group
