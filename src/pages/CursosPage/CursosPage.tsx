@@ -6,7 +6,7 @@ export function CursosPage() {
       <Stack gap="xs">
         <Title order={2}>Cursos</Title>
         <Text size="sm" c="dimmed">
-          Módulo de cadastro e gestão de cursos (Trilha B).
+          Módulo de cadastro e gestão de cursos em desenvolvimento.
         </Text>
       </Stack>
     </Card>

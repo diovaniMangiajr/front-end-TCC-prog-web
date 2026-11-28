@@ -6,7 +6,7 @@ export function TccsPage() {
       <Stack gap="xs">
         <Title order={2}>Trabalhos de Conclusão de Curso (TCCs)</Title>
         <Text size="sm" c="dimmed">
-          Listagem, busca e filtros de TCCs serão implementados na Fase 2.
+          Listagem, busca e gerenciamento de TCCs em desenvolvimento.
         </Text>
       </Stack>
     </Card>

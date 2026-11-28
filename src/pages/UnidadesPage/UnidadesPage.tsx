@@ -6,7 +6,7 @@ export function UnidadesPage() {
       <Stack gap="xs">
         <Title order={2}>Unidades Acadêmicas</Title>
         <Text size="sm" c="dimmed">
-          Módulo de cadastro e gestão de unidades acadêmicas (Trilha B).
+          Módulo de cadastro e gestão de unidades acadêmicas em desenvolvimento.
         </Text>
       </Stack>
     </Card>
