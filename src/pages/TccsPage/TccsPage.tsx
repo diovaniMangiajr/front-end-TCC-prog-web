@@ -1,21 +1,30 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { ActionIcon, Button, Group, Stack, Text, Title, Tooltip } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
 import { IconFileTypePdf, IconFilterOff } from '@tabler/icons-react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../../api/client';
-import { listarTccs } from '../../api/tccs';
+import { alterarStatusTcc, excluirTcc, listarTccs } from '../../api/tccs';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { DataTable, DataTableColumn } from '../../components/DataTable';
 import { StatusBadge } from '../../components/StatusBadge';
 import { useLookups } from '../../hooks/useLookups';
-import { IDIOMA_LABELS, TIPO_LABELS } from '../../types/choices';
+import { IDIOMA_LABELS, STATUS_LABELS, StatusTCC, TIPO_LABELS } from '../../types/choices';
 import { TCC } from '../../types/entities';
 import { getErrorMessage } from '../../utils/drfErrors';
+import { notifyError, notifyInfo, notifySuccess } from '../../utils/notify';
+import { TccBulkActionsBar } from './components/TccBulkActionsBar';
 import { TccFiltersBar } from './components/TccFiltersBar';
 import classes from './TccsPage.module.css';
 import { useTccFilters } from './useTccFilters';
 
 export function TccsPage() {
+  const queryClient = useQueryClient();
   const { filters, setFilter, clearFilters, activeFilterCount, hasAnyFilter } = useTccFilters();
+  const [selectedKeys, setSelectedKeys] = useState<(string | number)[]>([]);
+  const [bulkLoading, setBulkLoading] = useState(false);
+  const [confirmDeleteOpen, { open: openConfirmDelete, close: closeConfirmDelete }] =
+    useDisclosure(false);
 
   const {
     cursos,
@@ -82,6 +91,90 @@ export function TccsPage() {
     professoresById,
     tccsQuery.data,
   ]);
+
+  const validSelectedIds = useMemo(() => {
+    const visibleIds = new Set(filteredTccs.map((t) => t.id));
+    return selectedKeys
+      .map((key) => Number(key))
+      .filter((id) => !Number.isNaN(id) && visibleIds.has(id));
+  }, [filteredTccs, selectedKeys]);
+
+  const invalidateTccQueries = async () => {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['tccs'] }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.estatisticas }),
+    ]);
+  };
+
+  const handleBulkStatusChange = async (newStatus: StatusTCC) => {
+    if (validSelectedIds.length === 0) return;
+
+    setBulkLoading(true);
+    try {
+      const results = await Promise.allSettled(
+        validSelectedIds.map((id) => alterarStatusTcc(id, newStatus)),
+      );
+
+      const succeeded = results.filter((r) => r.status === 'fulfilled').length;
+      const failed = results.length - succeeded;
+
+      await invalidateTccQueries();
+      setSelectedKeys([]);
+
+      if (failed === 0) {
+        notifySuccess(
+          'Status atualizado em massa',
+          `${succeeded} ${succeeded === 1 ? 'TCC atualizado' : 'TCCs atualizados'} para "${STATUS_LABELS[newStatus]}".`,
+        );
+      } else if (succeeded > 0) {
+        notifyInfo(
+          'Atualização parcial concluída',
+          `${succeeded} atualizado(s) e ${failed} falha(s) ao alterar status.`,
+        );
+      } else {
+        notifyError(
+          new Error('Não foi possível atualizar nenhum dos TCCs selecionados.'),
+          'Erro na atualização em massa',
+        );
+      }
+    } finally {
+      setBulkLoading(false);
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (validSelectedIds.length === 0) return;
+
+    setBulkLoading(true);
+    try {
+      const results = await Promise.allSettled(validSelectedIds.map((id) => excluirTcc(id)));
+      const succeeded = results.filter((r) => r.status === 'fulfilled').length;
+      const failed = results.length - succeeded;
+
+      await invalidateTccQueries();
+      setSelectedKeys([]);
+      closeConfirmDelete();
+
+      if (failed === 0) {
+        notifySuccess(
+          'Exclusão em massa concluída',
+          `${succeeded} ${succeeded === 1 ? 'TCC excluído' : 'TCCs excluídos'} com sucesso.`,
+        );
+      } else if (succeeded > 0) {
+        notifyInfo(
+          'Exclusão parcial concluída',
+          `${succeeded} excluído(s) e ${failed} falha(s).`,
+        );
+      } else {
+        notifyError(
+          new Error('Não foi possível excluir nenhum dos TCCs selecionados.'),
+          'Erro na exclusão em massa',
+        );
+      }
+    } finally {
+      setBulkLoading(false);
+    }
+  };
 
   const columns = useMemo<DataTableColumn<TCC>[]>(
     () => [
@@ -247,6 +340,16 @@ export function TccsPage() {
         unidades={unidades}
       />
 
+      <TccBulkActionsBar
+        selectedCount={validSelectedIds.length}
+        loading={bulkLoading}
+        onChangeStatus={(status) => {
+          void handleBulkStatusChange(status);
+        }}
+        onRequestDelete={openConfirmDelete}
+        onClearSelection={() => setSelectedKeys([])}
+      />
+
       <DataTable
         data={filteredTccs}
         columns={columns}
@@ -274,7 +377,22 @@ export function TccsPage() {
             </Button>
           ) : undefined
         }
+        selectable
+        selectedKeys={validSelectedIds}
+        onSelectionChange={setSelectedKeys}
         minWidth={860}
+      />
+
+      <ConfirmDialog
+        opened={confirmDeleteOpen}
+        onClose={closeConfirmDelete}
+        onConfirm={() => {
+          void handleBulkDelete();
+        }}
+        title="Excluir TCCs selecionados"
+        message={`Deseja realmente excluir ${validSelectedIds.length} ${validSelectedIds.length === 1 ? 'TCC selecionado' : 'TCCs selecionados'}? Esta ação não pode ser desfeita.`}
+        confirmLabel="Excluir selecionados"
+        loading={bulkLoading}
       />
     </Stack>
   );

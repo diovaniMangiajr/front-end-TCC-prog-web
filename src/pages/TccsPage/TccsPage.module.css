@@ -7,3 +7,10 @@
   border: 1px solid var(--app-border);
   white-space: nowrap;
 }
+
+.bulkBar {
+  background-color: var(--app-surface-hover);
+  border: 1px solid var(--app-brand-accent);
+  border-radius: var(--mantine-radius-md);
+  padding: 10px 14px;
+}
