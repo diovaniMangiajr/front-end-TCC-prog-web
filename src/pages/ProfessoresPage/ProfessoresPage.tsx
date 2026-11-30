@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Button, Group, Select, Stack, Text, Title } from '@mantine/core';
+import { Anchor, Button, Group, Select, Stack, Text, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconFilterOff, IconPlus } from '@tabler/icons-react';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { Link, useNavigate } from 'react-router-dom';
 import { queryKeys } from '../../api/client';
 import {
   atualizarProfessor,
@@ -26,6 +27,7 @@ import { ProfessorFormModal } from './components/ProfessorFormModal';
 const CHAVES_FILTRO = ['search', 'departamento'] as const;
 
 export function ProfessoresPage() {
+  const navigate = useNavigate();
   const { valores, definir, limpar, possuiFiltro } = useParametrosUrl(CHAVES_FILTRO);
   const [emEdicao, setEmEdicao] = useState<Professor | null>(null);
   const [formAberto, { open: abrirForm, close: fecharForm }] = useDisclosure(false);
@@ -91,9 +93,17 @@ export function ProfessoresPage() {
         header: 'Professor',
         sortValue: (p) => p.nome,
         render: (p) => (
-          <Text size="sm" fw={500}>
+          <Anchor
+            component={Link}
+            to={`/professores/${p.id}`}
+            size="sm"
+            fw={500}
+            c="inherit"
+            underline="hover"
+            onClick={(event) => event.stopPropagation()}
+          >
             {p.nome}
-          </Text>
+          </Anchor>
         ),
       },
       {
@@ -207,6 +217,7 @@ export function ProfessoresPage() {
         data={professoresFiltrados}
         columns={columns}
         getRowKey={(p) => p.id}
+        onRowClick={(p) => navigate(`/professores/${p.id}`)}
         loading={professoresQuery.isLoading || lookupsLoading}
         error={professoresQuery.isError ? getErrorMessage(professoresQuery.error) : null}
         onRetry={() => {

@@ -20,6 +20,7 @@ import { TCC } from '../../types/entities';
 import { getErrorMessage } from '../../utils/drfErrors';
 import { baixarCsv } from '../../utils/exportarCsv';
 import { filtrarTccs } from '../../utils/filtrarTccs';
+import { registrarAlteracaoStatus, removerHistoricoStatus } from '../../utils/historicoStatus';
 import { notifyError, notifyInfo, notifySuccess } from '../../utils/notify';
 import { TccBulkActionsBar } from './components/TccBulkActionsBar';
 import { TccFiltersBar } from './components/TccFiltersBar';
@@ -91,9 +92,19 @@ export function TccsPage() {
 
     setBulkLoading(true);
     try {
+      const statusAnteriores = new Map(
+        (tccsQuery.data ?? []).map((tcc) => [tcc.id, tcc.status] as const),
+      );
       const results = await Promise.allSettled(
         validSelectedIds.map((id) => alterarStatusTcc(id, newStatus)),
       );
+
+      results.forEach((resultado, indice) => {
+        const anterior = statusAnteriores.get(validSelectedIds[indice]);
+        if (resultado.status === 'fulfilled' && anterior) {
+          registrarAlteracaoStatus(validSelectedIds[indice], anterior, newStatus, 'massa');
+        }
+      });
 
       const succeeded = results.filter((r) => r.status === 'fulfilled').length;
       const failed = results.length - succeeded;
@@ -128,6 +139,9 @@ export function TccsPage() {
     setBulkLoading(true);
     try {
       const results = await Promise.allSettled(validSelectedIds.map((id) => excluirTcc(id)));
+      removerHistoricoStatus(
+        validSelectedIds.filter((_id, i) => results[i].status === 'fulfilled'),
+      );
       const succeeded = results.filter((r) => r.status === 'fulfilled').length;
       const failed = results.length - succeeded;
 

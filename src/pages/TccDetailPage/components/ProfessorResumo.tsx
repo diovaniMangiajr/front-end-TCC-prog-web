@@ -1,4 +1,5 @@
-import { Text } from '@mantine/core';
+import { Anchor, Text } from '@mantine/core';
+import { Link } from 'react-router-dom';
 import { useLookups } from '../../../hooks/useLookups';
 
 interface ProfessorResumoProps {
@@ -24,9 +25,22 @@ export function ProfessorResumo({ professorId, vazio = '—' }: ProfessorResumoP
 
   return (
     <div>
-      <Text size="sm" fw={500}>
-        {professor?.nome ?? `#${professorId}`}
-      </Text>
+      {professor ? (
+        <Anchor
+          component={Link}
+          to={`/professores/${professorId}`}
+          size="sm"
+          fw={500}
+          c="inherit"
+          underline="hover"
+        >
+          {professor.nome}
+        </Anchor>
+      ) : (
+        <Text size="sm" fw={500}>
+          #{professorId}
+        </Text>
+      )}
       {departamento ? (
         <Text size="xs" c="dimmed">
           <span className="mono">

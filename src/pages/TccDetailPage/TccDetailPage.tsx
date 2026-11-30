@@ -36,6 +36,7 @@ import { separarPalavrasChave } from '../../schemas/tccSchema';
 import { IDIOMA_LABELS, TIPO_LABELS } from '../../types/choices';
 import { getErrorMessage, parseDrfError } from '../../utils/drfErrors';
 import { CampoDetalhe } from './components/CampoDetalhe';
+import { HistoricoStatusCard } from './components/HistoricoStatusCard';
 import { ProfessorResumo } from './components/ProfessorResumo';
 
 export function TccDetailPage() {
@@ -239,6 +240,8 @@ export function TccDetailPage() {
                 )}
               </Stack>
             </Card>
+
+            <HistoricoStatusCard tccId={tcc.id} />
           </Stack>
         </Grid.Col>
       </Grid>
