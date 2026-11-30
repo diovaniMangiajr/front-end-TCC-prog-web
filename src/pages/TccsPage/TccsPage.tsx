@@ -19,6 +19,7 @@ import { IDIOMA_LABELS, STATUS_LABELS, StatusTCC, TIPO_LABELS } from '../../type
 import { TCC } from '../../types/entities';
 import { getErrorMessage } from '../../utils/drfErrors';
 import { baixarCsv } from '../../utils/exportarCsv';
+import { filtrarTccs } from '../../utils/filtrarTccs';
 import { notifyError, notifyInfo, notifySuccess } from '../../utils/notify';
 import { TccBulkActionsBar } from './components/TccBulkActionsBar';
 import { TccFiltersBar } from './components/TccFiltersBar';
@@ -60,52 +61,15 @@ export function TccsPage() {
     queryFn: () => listarTccs(filters.search || undefined),
   });
 
-  const filteredTccs = useMemo(() => {
-    const items = tccsQuery.data ?? [];
-
-    return items.filter((tcc) => {
-      if (filters.status && tcc.status !== filters.status) return false;
-      if (filters.tipo && tcc.tipo !== filters.tipo) return false;
-      if (filters.idioma && tcc.idioma !== filters.idioma) return false;
-      if (filters.semestre && tcc.semestre_letivo_defesa !== filters.semestre) return false;
-      if (filters.orientador && String(tcc.orientador) !== filters.orientador) return false;
-      if (filters.coorientador && String(tcc.coorientador ?? '') !== filters.coorientador) {
-        return false;
-      }
-
-      if (filters.curso) {
-        const aluno = alunosById.get(tcc.aluno);
-        if (!aluno || String(aluno.curso) !== filters.curso) return false;
-      }
-
-      if (filters.departamento) {
-        const prof = professoresById.get(tcc.orientador);
-        if (!prof || String(prof.departamento) !== filters.departamento) return false;
-      }
-
-      if (filters.unidade) {
-        const prof = professoresById.get(tcc.orientador);
-        const dep = prof ? departamentosById.get(prof.departamento) : undefined;
-        if (!dep || String(dep.unidade_academica) !== filters.unidade) return false;
-      }
-
-      return true;
-    });
-  }, [
-    alunosById,
-    departamentosById,
-    filters.coorientador,
-    filters.curso,
-    filters.departamento,
-    filters.idioma,
-    filters.orientador,
-    filters.semestre,
-    filters.status,
-    filters.tipo,
-    filters.unidade,
-    professoresById,
-    tccsQuery.data,
-  ]);
+  const filteredTccs = useMemo(
+    () =>
+      filtrarTccs(tccsQuery.data ?? [], filters, {
+        alunosById,
+        professoresById,
+        departamentosById,
+      }),
+    [alunosById, departamentosById, filters, professoresById, tccsQuery.data],
+  );
 
   const validSelectedIds = useMemo(() => {
     const visibleIds = new Set(filteredTccs.map((t) => t.id));

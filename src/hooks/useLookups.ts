@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { listarAlunos } from '../api/alunos';
 import { queryKeys } from '../api/client';
@@ -6,13 +6,14 @@ import { listarCursos } from '../api/cursos';
 import { listarDepartamentos } from '../api/departamentos';
 import { listarProfessores } from '../api/professores';
 import { listarUnidades } from '../api/unidades';
+import { Aluno, Curso, Departamento, Professor, UnidadeAcademica } from '../types/entities';
 import {
-  Aluno,
-  Curso,
-  Departamento,
-  Professor,
-  UnidadeAcademica,
-} from '../types/entities';
+  cursoDoAluno,
+  departamentoDoProfessor,
+  indexarPorId,
+  unidadeDoDepartamento,
+  unidadeDoProfessor,
+} from '../utils/relacionamentos';
 
 const LOOKUP_STALE_TIME = 5 * 60 * 1000;
 
@@ -67,50 +68,35 @@ export function useLookups() {
     [professoresQuery.data],
   );
 
-  const unidadesById = useMemo(
-    () => new Map<number, UnidadeAcademica>(unidades.map((item) => [item.id, item])),
-    [unidades],
+  const unidadesById = useMemo(() => indexarPorId(unidades), [unidades]);
+  const departamentosById = useMemo(() => indexarPorId(departamentos), [departamentos]);
+  const cursosById = useMemo(() => indexarPorId(cursos), [cursos]);
+  const alunosById = useMemo(() => indexarPorId(alunos), [alunos]);
+  const professoresById = useMemo(() => indexarPorId(professores), [professores]);
+
+  // useCallback mantém as funções estáveis para as dependências de useMemo das páginas.
+  const getUnidadeByDepartamentoId = useCallback(
+    (departamentoId: number) =>
+      unidadeDoDepartamento(departamentoId, { departamentosById, unidadesById }),
+    [departamentosById, unidadesById],
   );
 
-  const departamentosById = useMemo(
-    () => new Map<number, Departamento>(departamentos.map((item) => [item.id, item])),
-    [departamentos],
+  const getDepartamentoByProfessorId = useCallback(
+    (professorId: number) =>
+      departamentoDoProfessor(professorId, { professoresById, departamentosById }),
+    [departamentosById, professoresById],
   );
 
-  const cursosById = useMemo(
-    () => new Map<number, Curso>(cursos.map((item) => [item.id, item])),
-    [cursos],
+  const getUnidadeByProfessorId = useCallback(
+    (professorId: number) =>
+      unidadeDoProfessor(professorId, { professoresById, departamentosById, unidadesById }),
+    [departamentosById, professoresById, unidadesById],
   );
 
-  const alunosById = useMemo(
-    () => new Map<number, Aluno>(alunos.map((item) => [item.id, item])),
-    [alunos],
+  const getCursoByAlunoId = useCallback(
+    (alunoId: number) => cursoDoAluno(alunoId, { alunosById, cursosById }),
+    [alunosById, cursosById],
   );
-
-  const professoresById = useMemo(
-    () => new Map<number, Professor>(professores.map((item) => [item.id, item])),
-    [professores],
-  );
-
-  const getUnidadeByDepartamentoId = (departamentoId: number): UnidadeAcademica | undefined => {
-    const dep = departamentosById.get(departamentoId);
-    return dep ? unidadesById.get(dep.unidade_academica) : undefined;
-  };
-
-  const getDepartamentoByProfessorId = (professorId: number): Departamento | undefined => {
-    const prof = professoresById.get(professorId);
-    return prof ? departamentosById.get(prof.departamento) : undefined;
-  };
-
-  const getUnidadeByProfessorId = (professorId: number): UnidadeAcademica | undefined => {
-    const dep = getDepartamentoByProfessorId(professorId);
-    return dep ? unidadesById.get(dep.unidade_academica) : undefined;
-  };
-
-  const getCursoByAlunoId = (alunoId: number): Curso | undefined => {
-    const aluno = alunosById.get(alunoId);
-    return aluno ? cursosById.get(aluno.curso) : undefined;
-  };
 
   const isLoading =
     unidadesQuery.isLoading ||
