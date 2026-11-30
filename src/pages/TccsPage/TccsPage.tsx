@@ -5,6 +5,7 @@ import { IconDownload, IconFileTypePdf, IconFilterOff } from '@tabler/icons-reac
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { queryKeys } from '../../api/client';
 import { alterarStatusTcc, excluirTcc, listarTccs } from '../../api/tccs';
+import { CodePill } from '../../components/CodePill';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { DataTable, DataTableColumn } from '../../components/DataTable';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -16,7 +17,6 @@ import { baixarCsv } from '../../utils/exportarCsv';
 import { notifyError, notifyInfo, notifySuccess } from '../../utils/notify';
 import { TccBulkActionsBar } from './components/TccBulkActionsBar';
 import { TccFiltersBar } from './components/TccFiltersBar';
-import classes from './TccsPage.module.css';
 import { useTccFilters } from './useTccFilters';
 
 export function TccsPage() {
@@ -164,10 +164,7 @@ export function TccsPage() {
           `${succeeded} ${succeeded === 1 ? 'TCC excluído' : 'TCCs excluídos'} com sucesso.`,
         );
       } else if (succeeded > 0) {
-        notifyInfo(
-          'Exclusão parcial concluída',
-          `${succeeded} excluído(s) e ${failed} falha(s).`,
-        );
+        notifyInfo('Exclusão parcial concluída', `${succeeded} excluído(s) e ${failed} falha(s).`);
       } else {
         notifyError(
           new Error('Não foi possível excluir nenhum dos TCCs selecionados.'),
@@ -251,7 +248,7 @@ export function TccsPage() {
           const curso = getCursoByAlunoId(tcc.aluno);
           return curso ? (
             <Group gap={6} wrap="nowrap">
-              <span className={classes.codePill}>{curso.codigo}</span>
+              <CodePill>{curso.codigo}</CodePill>
               <Text size="xs" c="dimmed" lineClamp={1} maw={150}>
                 {curso.sigla}
               </Text>
