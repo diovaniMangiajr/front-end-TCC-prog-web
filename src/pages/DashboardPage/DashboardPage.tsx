@@ -105,10 +105,13 @@ export function DashboardPage() {
 
   const primaryColor = isDark ? SEMANTIC_COLORS.primary.dark : SEMANTIC_COLORS.primary.light;
   const statusColors = isDark ? SEMANTIC_COLORS.status.dark : SEMANTIC_COLORS.status.light;
-  const gridColor = isDark ? '#27272F' : '#E5E7EB';
-  const textColor = isDark ? '#A1A1AA' : '#52525B';
-  const surfaceColor = isDark ? '#16161A' : '#FFFFFF';
-  const borderColor = isDark ? '#27272F' : '#E5E7EB';
+  const chartColors = isDark ? SEMANTIC_COLORS.chart.dark : SEMANTIC_COLORS.chart.light;
+  const {
+    grid: gridColor,
+    text: textColor,
+    surface: surfaceColor,
+    border: borderColor,
+  } = chartColors;
 
   const stats = statsQuery.data;
 
