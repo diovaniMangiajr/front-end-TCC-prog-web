@@ -2,7 +2,11 @@
  * Normaliza texto para comparação: minúsculas e sem acentos ("Computação" -> "computacao").
  */
 export function normalizarTexto(valor: string): string {
-  return valor.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('pt-BR').trim();
+  return valor
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLocaleLowerCase('pt-BR')
+    .trim();
 }
 
 /**
