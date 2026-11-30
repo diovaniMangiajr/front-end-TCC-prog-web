@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { queryKeys } from '../api/client';
 import { alterarStatusTcc } from '../api/tccs';
 import { TCC } from '../types/entities';
+import { lerHistoricoStatus } from '../utils/historicoStatus';
 import { useTccMutations } from './useTccMutations';
 
 vi.mock('../api/tccs', () => ({
@@ -49,6 +50,7 @@ function adiado<T>() {
 describe('useTccMutations.alterarStatus', () => {
   beforeEach(() => {
     vi.mocked(alterarStatusTcc).mockReset();
+    window.localStorage.clear();
   });
 
   it('atualiza listagem e detalhe antes da resposta do servidor', async () => {
@@ -65,6 +67,7 @@ describe('useTccMutations.alterarStatus', () => {
 
     await act(async () => resposta.resolver({ ...tcc, status: '2' }));
     await waitFor(() => expect(result.current.alterarStatus.isSuccess).toBe(true));
+    expect(lerHistoricoStatus(1)).toMatchObject([{ de: '0', para: '2', origem: 'individual' }]);
   });
 
   it('restaura o status anterior quando o servidor recusa a alteração', async () => {
@@ -80,5 +83,6 @@ describe('useTccMutations.alterarStatus', () => {
 
     expect(queryClient.getQueryData<TCC>(queryKeys.tcc(1))?.status).toBe('0');
     expect(queryClient.getQueryData<TCC[]>(queryKeys.tccs())?.[0].status).toBe('0');
+    expect(lerHistoricoStatus(1)).toEqual([]);
   });
 });

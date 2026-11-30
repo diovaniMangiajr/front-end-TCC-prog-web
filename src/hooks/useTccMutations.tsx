@@ -5,6 +5,7 @@ import { queryKeys } from '../api/client';
 import { alterarStatusTcc, excluirTcc } from '../api/tccs';
 import { STATUS_LABELS, StatusTCC } from '../types/choices';
 import { TCC } from '../types/entities';
+import { registrarAlteracaoStatus, removerHistoricoStatus } from '../utils/historicoStatus';
 import { notifyError, notifySuccess } from '../utils/notify';
 
 interface VariaveisStatus {
@@ -32,19 +33,23 @@ export function useTccMutations() {
       await queryClient.cancelQueries({ queryKey: ['tccs'] });
       // Guarda listagens, detalhe e estatísticas para restaurar se o PATCH falhar.
       const snapshot = queryClient.getQueriesData({ queryKey: ['tccs'] });
+      let statusAnterior: StatusTCC | undefined;
 
       for (const [chave, dados] of snapshot) {
         if (Array.isArray(dados)) {
+          const lista = dados as TCC[];
+          statusAnterior ??= lista.find((t) => t.id === id)?.status;
           queryClient.setQueryData<TCC[]>(
             chave,
-            (dados as TCC[]).map((t) => comStatus(t, id, status)),
+            lista.map((t) => comStatus(t, id, status)),
           );
         } else if (dados && ehDetalheDoTcc(chave, id)) {
+          statusAnterior ??= (dados as TCC).status;
           queryClient.setQueryData<TCC>(chave, comStatus(dados as TCC, id, status));
         }
       }
 
-      return { snapshot };
+      return { snapshot, statusAnterior };
     },
     onError: (error, _variaveis, contexto) => {
       for (const [chave, dados] of contexto?.snapshot ?? []) {
@@ -52,7 +57,10 @@ export function useTccMutations() {
       }
       notifyError(error, 'Erro ao alterar status');
     },
-    onSuccess: (tcc) => {
+    onSuccess: (tcc, _variaveis, contexto) => {
+      if (contexto?.statusAnterior) {
+        registrarAlteracaoStatus(tcc.id, contexto.statusAnterior, tcc.status, 'individual');
+      }
       notifySuccess(
         'Status atualizado',
         `"${tcc.titulo}" agora está como "${STATUS_LABELS[tcc.status]}".`,
@@ -65,6 +73,7 @@ export function useTccMutations() {
     mutationFn: (id: number) => excluirTcc(id),
     onSuccess: (_dados, id) => {
       queryClient.removeQueries({ queryKey: queryKeys.tcc(id), exact: true });
+      removerHistoricoStatus([id]);
       notifySuccess('TCC excluído', 'O trabalho foi removido com sucesso.');
     },
     onError: (error) => {
