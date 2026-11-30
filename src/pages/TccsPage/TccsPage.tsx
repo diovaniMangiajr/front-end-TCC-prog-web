@@ -1,8 +1,15 @@
 import { useMemo, useState } from 'react';
 import { ActionIcon, Button, Group, Stack, Text, Title, Tooltip } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconDownload, IconFileTypePdf, IconFilterOff } from '@tabler/icons-react';
+import {
+  IconDownload,
+  IconFileTypePdf,
+  IconFilterOff,
+  IconPencil,
+  IconPlus,
+} from '@tabler/icons-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { queryKeys } from '../../api/client';
 import { alterarStatusTcc, excluirTcc, listarTccs } from '../../api/tccs';
 import { CodePill } from '../../components/CodePill';
@@ -21,6 +28,7 @@ import { useTccFilters } from './useTccFilters';
 
 export function TccsPage() {
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const { filters, setFilter, clearFilters, activeFilterCount, hasAnyFilter } = useTccFilters();
   const [selectedKeys, setSelectedKeys] = useState<(string | number)[]>([]);
   const [bulkLoading, setBulkLoading] = useState(false);
@@ -266,7 +274,7 @@ export function TccsPage() {
         sortValue: (tcc) => tcc.semestre_letivo_defesa ?? '',
         render: (tcc) => (
           <Text size="sm" className="mono">
-            {tcc.semestre_letivo_defesa ?? '—'}
+            {tcc.semestre_letivo_defesa || '—'}
           </Text>
         ),
       },
@@ -303,12 +311,32 @@ export function TccsPage() {
             </Text>
           ),
       },
+      {
+        key: 'acoes',
+        header: 'Ações',
+        align: 'right',
+        width: 72,
+        render: (tcc) => (
+          <Tooltip label="Editar TCC">
+            <ActionIcon
+              variant="subtle"
+              color="brand"
+              size="sm"
+              onClick={() => navigate(`/tccs/${tcc.id}/editar`)}
+              aria-label={`Editar ${tcc.titulo}`}
+            >
+              <IconPencil size={17} />
+            </ActionIcon>
+          </Tooltip>
+        ),
+      },
     ],
     [
       alunosById,
       getCursoByAlunoId,
       getDepartamentoByProfessorId,
       getUnidadeByProfessorId,
+      navigate,
       professoresById,
     ],
   );
@@ -383,15 +411,24 @@ export function TccsPage() {
           </Text>
         </div>
 
-        <Button
-          variant="outline"
-          size="sm"
-          leftSection={<IconDownload size={16} />}
-          onClick={handleExportarCsv}
-          disabled={tccsQuery.isLoading || lookupsLoading || filteredTccs.length === 0}
-        >
-          Exportar CSV
-        </Button>
+        <Group gap="xs" wrap="wrap">
+          <Button
+            variant="outline"
+            size="sm"
+            leftSection={<IconDownload size={16} />}
+            onClick={handleExportarCsv}
+            disabled={tccsQuery.isLoading || lookupsLoading || filteredTccs.length === 0}
+          >
+            Exportar CSV
+          </Button>
+          <Button
+            size="sm"
+            leftSection={<IconPlus size={16} />}
+            onClick={() => navigate('/tccs/novo')}
+          >
+            Novo TCC
+          </Button>
+        </Group>
       </Group>
 
       <TccFiltersBar
