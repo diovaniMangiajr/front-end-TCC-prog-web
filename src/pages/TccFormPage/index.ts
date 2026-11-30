@@ -1,0 +1,1 @@
+export { TccFormPage } from './TccFormPage';

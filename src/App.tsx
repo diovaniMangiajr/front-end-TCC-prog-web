@@ -6,6 +6,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { DepartamentosPage } from './pages/DepartamentosPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ProfessoresPage } from './pages/ProfessoresPage';
+import { TccFormPage } from './pages/TccFormPage';
 import { TccsPage } from './pages/TccsPage';
 import { UnidadesPage } from './pages/UnidadesPage';
 
@@ -15,6 +16,8 @@ export function App() {
       <Route element={<Layout />}>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/tccs" element={<TccsPage />} />
+        <Route path="/tccs/novo" element={<TccFormPage />} />
+        <Route path="/tccs/:id/editar" element={<TccFormPage />} />
         <Route path="/unidades" element={<UnidadesPage />} />
         <Route path="/departamentos" element={<DepartamentosPage />} />
         <Route path="/cursos" element={<CursosPage />} />
