@@ -25,3 +25,14 @@ class ResizeObserver {
 }
 
 window.ResizeObserver = ResizeObserver;
+
+// jsdom não implementa document.fonts, usado pelo Textarea autosize do Mantine.
+if (!('fonts' in document)) {
+  Object.defineProperty(document, 'fonts', {
+    value: {
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      ready: Promise.resolve(),
+    },
+  });
+}
