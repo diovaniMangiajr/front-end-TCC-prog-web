@@ -30,7 +30,7 @@ export function TccFormPage() {
   });
   const { isLoading: lookupsLoading, isError: lookupsError, refetchAll } = useLookups();
 
-  const voltar = () => navigate('/tccs');
+  const voltar = () => navigate(emEdicao ? `/tccs/${tccId}` : '/tccs');
 
   const salvar = useMutation({
     mutationFn: (formData: FormData) => {
@@ -51,7 +51,7 @@ export function TccFormPage() {
         emEdicao ? 'TCC atualizado' : 'TCC cadastrado',
         `"${tcc.titulo}" foi ${emEdicao ? 'atualizado' : 'cadastrado'} com sucesso.`,
       );
-      voltar();
+      navigate(`/tccs/${tcc.id}`);
     },
   });
 
@@ -115,7 +115,7 @@ export function TccFormPage() {
             onClick={voltar}
             mb={4}
           >
-            Voltar para TCCs
+            {emEdicao ? 'Voltar para o TCC' : 'Voltar para TCCs'}
           </Button>
           <Title order={2} id="titulo-tcc-formulario">
             {titulo}

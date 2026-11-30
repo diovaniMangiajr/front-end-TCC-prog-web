@@ -1,22 +1,20 @@
 import { useMemo, useState } from 'react';
-import { ActionIcon, Button, Group, Stack, Text, Title, Tooltip } from '@mantine/core';
+import { ActionIcon, Anchor, Button, Group, Stack, Text, Title, Tooltip } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import {
-  IconDownload,
-  IconFileTypePdf,
-  IconFilterOff,
-  IconPencil,
-  IconPlus,
-} from '@tabler/icons-react';
+import { IconDownload, IconFileTypePdf, IconFilterOff, IconPlus } from '@tabler/icons-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { queryKeys } from '../../api/client';
 import { alterarStatusTcc, excluirTcc, listarTccs } from '../../api/tccs';
 import { CodePill } from '../../components/CodePill';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { DataTable, DataTableColumn } from '../../components/DataTable';
-import { StatusBadge } from '../../components/StatusBadge';
+import { PdfViewerModal } from '../../components/PdfViewerModal';
+import { RowActions } from '../../components/RowActions';
+import { StatusMenu } from '../../components/StatusMenu';
+import { useBaixarPdf } from '../../hooks/useBaixarPdf';
 import { useLookups } from '../../hooks/useLookups';
+import { useTccMutations } from '../../hooks/useTccMutations';
 import { IDIOMA_LABELS, STATUS_LABELS, StatusTCC, TIPO_LABELS } from '../../types/choices';
 import { TCC } from '../../types/entities';
 import { getErrorMessage } from '../../utils/drfErrors';
@@ -34,6 +32,13 @@ export function TccsPage() {
   const [bulkLoading, setBulkLoading] = useState(false);
   const [confirmDeleteOpen, { open: openConfirmDelete, close: closeConfirmDelete }] =
     useDisclosure(false);
+  const [tccParaExcluir, setTccParaExcluir] = useState<TCC | null>(null);
+  const [confirmExcluirUmAberto, { open: abrirConfirmExcluirUm, close: fecharConfirmExcluirUm }] =
+    useDisclosure(false);
+  const [tccDoPdf, setTccDoPdf] = useState<TCC | null>(null);
+  const [pdfAberto, { open: abrirPdf, close: fecharPdf }] = useDisclosure(false);
+  const { excluir, confirmarAlteracaoStatus } = useTccMutations();
+  const baixarPdf = useBaixarPdf();
 
   const {
     cursos,
@@ -192,9 +197,18 @@ export function TccsPage() {
         sortValue: (tcc) => tcc.titulo,
         render: (tcc) => (
           <div>
-            <Text size="sm" fw={500} lineClamp={2}>
+            <Anchor
+              component={Link}
+              to={`/tccs/${tcc.id}`}
+              size="sm"
+              fw={500}
+              c="inherit"
+              underline="hover"
+              lineClamp={2}
+              onClick={(event) => event.stopPropagation()}
+            >
               {tcc.titulo}
-            </Text>
+            </Anchor>
             <Text size="xs" c="dimmed">
               {tcc.tipo_display || TIPO_LABELS[tcc.tipo]} ·{' '}
               {tcc.idioma_display || IDIOMA_LABELS[tcc.idioma]}
@@ -282,57 +296,88 @@ export function TccsPage() {
         key: 'status',
         header: 'Status',
         sortValue: (tcc) => tcc.status,
-        render: (tcc) => <StatusBadge status={tcc.status} label={tcc.status_display} />,
+        render: (tcc) => (
+          <StatusMenu
+            status={tcc.status}
+            label={tcc.status_display}
+            onChange={(novoStatus) => confirmarAlteracaoStatus(tcc, novoStatus)}
+          />
+        ),
       },
       {
         key: 'arquivo',
         header: 'PDF',
         align: 'center',
-        width: 68,
-        render: (tcc) =>
-          tcc.arquivo ? (
-            <Tooltip label="Abrir PDF do TCC">
-              <ActionIcon
-                component="a"
-                href={tcc.arquivo}
-                target="_blank"
-                rel="noopener noreferrer"
-                variant="subtle"
-                color="brand"
-                size="sm"
-                aria-label={`Abrir PDF de ${tcc.titulo}`}
-              >
-                <IconFileTypePdf size={17} />
-              </ActionIcon>
-            </Tooltip>
-          ) : (
-            <Text size="xs" c="dimmed">
-              —
-            </Text>
-          ),
+        width: 84,
+        render: (tcc) => {
+          const arquivo = tcc.arquivo;
+          if (!arquivo) {
+            return (
+              <Text size="xs" c="dimmed">
+                —
+              </Text>
+            );
+          }
+          return (
+            <Group
+              gap={2}
+              wrap="nowrap"
+              justify="center"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <Tooltip label="Visualizar PDF">
+                <ActionIcon
+                  variant="subtle"
+                  color="brand"
+                  size="sm"
+                  onClick={() => {
+                    setTccDoPdf(tcc);
+                    abrirPdf();
+                  }}
+                  aria-label={`Visualizar PDF de ${tcc.titulo}`}
+                >
+                  <IconFileTypePdf size={17} />
+                </ActionIcon>
+              </Tooltip>
+              <Tooltip label="Baixar PDF">
+                <ActionIcon
+                  variant="subtle"
+                  color="brand"
+                  size="sm"
+                  loading={baixarPdf.isPending && baixarPdf.variables === arquivo}
+                  onClick={() => baixarPdf.mutate(arquivo)}
+                  aria-label={`Baixar PDF de ${tcc.titulo}`}
+                >
+                  <IconDownload size={17} />
+                </ActionIcon>
+              </Tooltip>
+            </Group>
+          );
+        },
       },
       {
         key: 'acoes',
         header: 'Ações',
         align: 'right',
-        width: 72,
+        width: 88,
         render: (tcc) => (
-          <Tooltip label="Editar TCC">
-            <ActionIcon
-              variant="subtle"
-              color="brand"
-              size="sm"
-              onClick={() => navigate(`/tccs/${tcc.id}/editar`)}
-              aria-label={`Editar ${tcc.titulo}`}
-            >
-              <IconPencil size={17} />
-            </ActionIcon>
-          </Tooltip>
+          <RowActions
+            itemLabel={tcc.titulo}
+            onEdit={() => navigate(`/tccs/${tcc.id}/editar`)}
+            onDelete={() => {
+              setTccParaExcluir(tcc);
+              abrirConfirmExcluirUm();
+            }}
+          />
         ),
       },
     ],
     [
+      abrirConfirmExcluirUm,
+      abrirPdf,
       alunosById,
+      baixarPdf,
+      confirmarAlteracaoStatus,
       getCursoByAlunoId,
       getDepartamentoByProfessorId,
       getUnidadeByProfessorId,
@@ -483,7 +528,28 @@ export function TccsPage() {
         selectable
         selectedKeys={validSelectedIds}
         onSelectionChange={setSelectedKeys}
-        minWidth={860}
+        onRowClick={(tcc) => navigate(`/tccs/${tcc.id}`)}
+        minWidth={980}
+      />
+
+      <PdfViewerModal
+        opened={pdfAberto}
+        onClose={fecharPdf}
+        url={tccDoPdf?.arquivo ?? null}
+        titulo={tccDoPdf?.titulo ?? 'PDF do TCC'}
+      />
+
+      <ConfirmDialog
+        opened={confirmExcluirUmAberto}
+        onClose={fecharConfirmExcluirUm}
+        onConfirm={() => {
+          if (!tccParaExcluir) return;
+          excluir.mutate(tccParaExcluir.id, { onSuccess: fecharConfirmExcluirUm });
+        }}
+        title="Excluir TCC"
+        message={`Deseja realmente excluir o TCC "${tccParaExcluir?.titulo ?? ''}"? Esta ação não pode ser desfeita.`}
+        confirmLabel="Excluir TCC"
+        loading={excluir.isPending}
       />
 
       <ConfirmDialog

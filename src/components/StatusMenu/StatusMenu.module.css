@@ -1,0 +1,19 @@
+.target {
+  border-radius: 6px;
+  transition: opacity 120ms ease;
+}
+
+.target:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.target:disabled {
+  cursor: not-allowed;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
