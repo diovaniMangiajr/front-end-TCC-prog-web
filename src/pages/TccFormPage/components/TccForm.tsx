@@ -104,7 +104,7 @@ export function TccForm({ tcc, onSalvar, onCancelar, progressoUpload }: TccFormP
   const selectDeProfessor = (
     nome: CampoTcc,
     label: string,
-    opcoes: { obrigatorio?: boolean; descricao?: string; grupo: CampoTcc[] },
+    opcoes: { obrigatorio?: boolean; grupo: CampoTcc[] },
   ) => (
     <Controller
       control={control}
@@ -112,7 +112,6 @@ export function TccForm({ tcc, onSalvar, onCancelar, progressoUpload }: TccFormP
       render={({ field }) => (
         <Select
           label={label}
-          description={opcoes.descricao}
           placeholder={opcoes.obrigatorio === false ? 'Sem coorientador' : 'Selecione o professor'}
           withAsterisk={opcoes.obrigatorio !== false}
           clearable={opcoes.obrigatorio === false}
@@ -290,14 +289,12 @@ export function TccForm({ tcc, onSalvar, onCancelar, progressoUpload }: TccFormP
                 Banca examinadora
               </Title>
               <Text size="xs" c="dimmed">
-                Os três membros devem ser professores distintos.
+                Os três membros devem ser professores distintos. Normalmente o orientador preside a
+                banca.
               </Text>
             </div>
             <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
-              {selectDeProfessor('presidente', 'Presidente', {
-                descricao: 'Normalmente o orientador.',
-                grupo: CAMPOS_BANCA,
-              })}
+              {selectDeProfessor('presidente', 'Presidente', { grupo: CAMPOS_BANCA })}
               {selectDeProfessor('primeiro_membro', '1º membro', { grupo: CAMPOS_BANCA })}
               {selectDeProfessor('segundo_membro', '2º membro', { grupo: CAMPOS_BANCA })}
             </SimpleGrid>
