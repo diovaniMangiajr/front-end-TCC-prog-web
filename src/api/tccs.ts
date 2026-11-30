@@ -55,3 +55,15 @@ export async function obterEstatisticasTccs(): Promise<EstatisticasTCC> {
   const { data } = await apiClient.get<EstatisticasTCC>(`${RESOURCE}estatisticas/`);
   return data;
 }
+
+/**
+ * Baixa o PDF do TCC como Blob. O backend responde com X-Frame-Options: DENY, então o arquivo
+ * não pode ser embutido direto em um iframe; com o Blob local, a visualização e o download funcionam.
+ */
+export async function baixarArquivoTcc(url: string): Promise<Blob> {
+  const { data } = await apiClient.get<Blob>(url, {
+    responseType: 'blob',
+    headers: { Accept: 'application/pdf' },
+  });
+  return data;
+}

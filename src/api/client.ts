@@ -20,4 +20,6 @@ export const queryKeys = {
   tccs: (search?: string) => (search ? (['tccs', search] as const) : (['tccs'] as const)),
   tcc: (id: number) => ['tccs', 'detail', id] as const,
   estatisticas: ['tccs', 'estatisticas'] as const,
+  // Fora do prefixo ['tccs'] para não baixar o PDF de novo a cada alteração de TCC.
+  arquivoTcc: (url: string) => ['arquivos', url] as const,
 };
