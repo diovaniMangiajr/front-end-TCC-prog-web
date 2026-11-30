@@ -85,8 +85,7 @@ export function useTccFilters() {
   }, [setSearchParams]);
 
   const activeFilterCount = useMemo(
-    () =>
-      FILTER_KEYS.filter((key) => key !== 'search' && Boolean(filters[key])).length,
+    () => FILTER_KEYS.filter((key) => key !== 'search' && Boolean(filters[key])).length,
     [filters],
   );
 

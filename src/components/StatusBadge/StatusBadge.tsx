@@ -12,7 +12,9 @@ interface StatusBadgeProps {
 export function StatusBadge({ status, label }: StatusBadgeProps) {
   const computedColorScheme = useComputedColorScheme('light', { getInitialValueInEffect: true });
   const isDark = computedColorScheme === 'dark';
-  const colorHex = isDark ? SEMANTIC_COLORS.status.dark[status] : SEMANTIC_COLORS.status.light[status];
+  const colorHex = isDark
+    ? SEMANTIC_COLORS.status.dark[status]
+    : SEMANTIC_COLORS.status.light[status];
 
   return (
     <span

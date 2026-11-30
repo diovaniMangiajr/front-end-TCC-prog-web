@@ -19,10 +19,7 @@ export async function criarAluno(payload: AlunoPayload): Promise<Aluno> {
   return data;
 }
 
-export async function atualizarAluno(
-  id: number,
-  payload: Partial<AlunoPayload>,
-): Promise<Aluno> {
+export async function atualizarAluno(id: number, payload: Partial<AlunoPayload>): Promise<Aluno> {
   const { data } = await apiClient.patch<Aluno>(`${RESOURCE}${id}/`, payload);
   return data;
 }

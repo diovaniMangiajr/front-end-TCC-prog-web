@@ -17,11 +17,7 @@ export function NotFoundPage() {
         <Text size="sm" c="dimmed">
           O endereço acessado não existe ou foi movido.
         </Text>
-        <Button
-          mt="xs"
-          leftSection={<IconArrowLeft size={16} />}
-          onClick={() => navigate('/')}
-        >
+        <Button mt="xs" leftSection={<IconArrowLeft size={16} />} onClick={() => navigate('/')}>
           Voltar ao Dashboard
         </Button>
       </Stack>

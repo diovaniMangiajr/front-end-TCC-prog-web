@@ -1,10 +1,6 @@
 export type StatusTCC = '0' | '1' | '2' | '3';
 
-export type TipoTCC =
-  | 'MONOGRAFIA'
-  | 'RELATORIO_ESTAGIO'
-  | 'RELATORIO_TECNICO'
-  | 'ARTIGO';
+export type TipoTCC = 'MONOGRAFIA' | 'RELATORIO_ESTAGIO' | 'RELATORIO_TECNICO' | 'ARTIGO';
 
 export type IdiomaTCC = 'PT' | 'EN';
 

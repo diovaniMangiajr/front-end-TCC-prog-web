@@ -12,14 +12,7 @@ interface KpiCardProps {
   onClick?: () => void;
 }
 
-export function KpiCard({
-  label,
-  value,
-  subtitle,
-  icon,
-  accentColor,
-  onClick,
-}: KpiCardProps) {
+export function KpiCard({ label, value, subtitle, icon, accentColor, onClick }: KpiCardProps) {
   return (
     <Card
       component="article"

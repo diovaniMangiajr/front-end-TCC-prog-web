@@ -1,9 +1,4 @@
-import {
-  createTheme,
-  CSSVariablesResolver,
-  MantineColorsTuple,
-  rem,
-} from '@mantine/core';
+import { createTheme, CSSVariablesResolver, MantineColorsTuple, rem } from '@mantine/core';
 import { StatusTCC } from '../types/choices';
 
 const brandIndigo: MantineColorsTuple = [
