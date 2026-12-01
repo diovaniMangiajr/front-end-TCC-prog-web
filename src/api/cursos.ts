@@ -18,10 +18,7 @@ export async function criarCurso(payload: CursoPayload): Promise<Curso> {
   return data;
 }
 
-export async function atualizarCurso(
-  id: number,
-  payload: Partial<CursoPayload>,
-): Promise<Curso> {
+export async function atualizarCurso(id: number, payload: Partial<CursoPayload>): Promise<Curso> {
   const { data } = await apiClient.patch<Curso>(`${RESOURCE}${id}/`, payload);
   return data;
 }

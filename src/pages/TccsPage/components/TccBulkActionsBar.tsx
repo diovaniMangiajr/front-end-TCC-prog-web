@@ -30,8 +30,7 @@ export function TccBulkActionsBar({
       aria-label="Ações em massa para TCCs selecionados"
     >
       <Text size="sm" fw={500}>
-        {selectedCount}{' '}
-        {selectedCount === 1 ? 'TCC selecionado' : 'TCCs selecionados'}
+        {selectedCount} {selectedCount === 1 ? 'TCC selecionado' : 'TCCs selecionados'}
       </Text>
 
       <Group gap="xs" wrap="wrap">
@@ -49,10 +48,7 @@ export function TccBulkActionsBar({
           <Menu.Dropdown>
             <Menu.Label>Definir status para todos</Menu.Label>
             {STATUS_OPTIONS.map((option) => (
-              <Menu.Item
-                key={option.value}
-                onClick={() => onChangeStatus(option.value)}
-              >
+              <Menu.Item key={option.value} onClick={() => onChangeStatus(option.value)}>
                 {option.label}
               </Menu.Item>
             ))}

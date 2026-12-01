@@ -10,6 +10,18 @@
       href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script>
+      try {
+        var scheme = window.localStorage.getItem('mantine-color-scheme-value') || 'light';
+        var computed =
+          scheme === 'auto'
+            ? window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light'
+            : scheme;
+        document.documentElement.setAttribute('data-mantine-color-scheme', computed);
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

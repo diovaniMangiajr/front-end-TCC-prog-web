@@ -106,16 +106,13 @@ export function DataTable<T>({
   }
 
   if (data.length === 0) {
-    return (
-      <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />
-    );
+    return <EmptyState title={emptyTitle} description={emptyDescription} action={emptyAction} />;
   }
 
   const pageKeys = paginatedData.map(getRowKey);
   const allPageSelected =
     pageKeys.length > 0 && pageKeys.every((key) => selectedKeys.includes(key));
-  const somePageSelected =
-    pageKeys.some((key) => selectedKeys.includes(key)) && !allPageSelected;
+  const somePageSelected = pageKeys.some((key) => selectedKeys.includes(key)) && !allPageSelected;
 
   const toggleSelectAllOnPage = () => {
     if (!onSelectionChange) return;

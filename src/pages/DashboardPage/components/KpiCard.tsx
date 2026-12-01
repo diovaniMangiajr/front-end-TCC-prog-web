@@ -1,5 +1,6 @@
 import { ReactNode } from 'react';
 import { Card, Group, Text } from '@mantine/core';
+import { hexToRgba } from '../../../utils/cores';
 import classes from '../DashboardPage.module.css';
 
 interface KpiCardProps {
@@ -11,22 +12,7 @@ interface KpiCardProps {
   onClick?: () => void;
 }
 
-function hexToRgba(hex: string, alpha: number): string {
-  const clean = hex.replace('#', '');
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-}
-
-export function KpiCard({
-  label,
-  value,
-  subtitle,
-  icon,
-  accentColor,
-  onClick,
-}: KpiCardProps) {
+export function KpiCard({ label, value, subtitle, icon, accentColor, onClick }: KpiCardProps) {
   return (
     <Card
       component="article"

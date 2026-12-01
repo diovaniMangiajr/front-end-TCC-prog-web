@@ -1,13 +1,4 @@
-import {
-  Badge,
-  Button,
-  Card,
-  Collapse,
-  Group,
-  Select,
-  SimpleGrid,
-  Stack,
-} from '@mantine/core';
+import { Badge, Button, Card, Collapse, Group, Select, SimpleGrid, Stack } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconFilter, IconFilterOff } from '@tabler/icons-react';
 import { SearchInput } from '../../../components/SearchInput';
@@ -17,12 +8,7 @@ import {
   STATUS_OPTIONS,
   TIPO_OPTIONS,
 } from '../../../types/choices';
-import {
-  Curso,
-  Departamento,
-  Professor,
-  UnidadeAcademica,
-} from '../../../types/entities';
+import { Curso, Departamento, Professor, UnidadeAcademica } from '../../../types/entities';
 import { TccFilterKey, TccFilters } from '../useTccFilters';
 
 interface TccFiltersBarProps {

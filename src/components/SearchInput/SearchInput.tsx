@@ -60,12 +60,7 @@ export function SearchInput({
       leftSection={<IconSearch size={16} />}
       rightSection={
         localValue ? (
-          <ActionIcon
-            size="sm"
-            variant="subtle"
-            onClick={handleClear}
-            aria-label="Limpar busca"
-          >
+          <ActionIcon size="sm" variant="subtle" onClick={handleClear} aria-label="Limpar busca">
             <IconX size={14} />
           </ActionIcon>
         ) : null

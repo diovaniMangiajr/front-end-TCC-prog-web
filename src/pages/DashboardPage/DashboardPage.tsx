@@ -10,13 +10,7 @@ import {
   Title,
   useComputedColorScheme,
 } from '@mantine/core';
-import {
-  IconArrowRight,
-  IconBook2,
-  IconCheck,
-  IconClock,
-  IconSend,
-} from '@tabler/icons-react';
+import { IconArrowRight, IconBook2, IconCheck, IconClock, IconSend } from '@tabler/icons-react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -37,12 +31,7 @@ import { obterEstatisticasTccs } from '../../api/tccs';
 import { ErrorState } from '../../components/StateFeedback';
 import { useLookups } from '../../hooks/useLookups';
 import { SEMANTIC_COLORS } from '../../theme/theme';
-import {
-  IDIOMA_OPTIONS,
-  STATUS_OPTIONS,
-  StatusTCC,
-  TIPO_OPTIONS,
-} from '../../types/choices';
+import { IDIOMA_OPTIONS, STATUS_OPTIONS, StatusTCC, TIPO_OPTIONS } from '../../types/choices';
 import { getErrorMessage } from '../../utils/drfErrors';
 import { ChartCard } from './components/ChartCard';
 import { KpiCard } from './components/KpiCard';
@@ -105,10 +94,13 @@ export function DashboardPage() {
 
   const primaryColor = isDark ? SEMANTIC_COLORS.primary.dark : SEMANTIC_COLORS.primary.light;
   const statusColors = isDark ? SEMANTIC_COLORS.status.dark : SEMANTIC_COLORS.status.light;
-  const gridColor = isDark ? '#27272F' : '#E5E7EB';
-  const textColor = isDark ? '#A1A1AA' : '#52525B';
-  const surfaceColor = isDark ? '#16161A' : '#FFFFFF';
-  const borderColor = isDark ? '#27272F' : '#E5E7EB';
+  const chartColors = isDark ? SEMANTIC_COLORS.chart.dark : SEMANTIC_COLORS.chart.light;
+  const {
+    grid: gridColor,
+    text: textColor,
+    surface: surfaceColor,
+    border: borderColor,
+  } = chartColors;
 
   const stats = statsQuery.data;
 
@@ -141,10 +133,7 @@ export function DashboardPage() {
     [stats],
   );
   const porDepartamentoData = useMemo(() => ordenarPorTotalDesc(stats?.por_departamento), [stats]);
-  const porUnidadeData = useMemo(
-    () => ordenarPorTotalDesc(stats?.por_unidade_academica),
-    [stats],
-  );
+  const porUnidadeData = useMemo(() => ordenarPorTotalDesc(stats?.por_unidade_academica), [stats]);
 
   if (statsQuery.isLoading) {
     return (
@@ -180,7 +169,9 @@ export function DashboardPage() {
   const totalEnviados = stats.por_status['Enviado'] ?? 0;
   const totalEmElaboracao = stats.por_status['Em Elaboração'] ?? 0;
   const pctAprovados =
-    totalGeral > 0 ? `${((totalAprovados / totalGeral) * 100).toFixed(1)}% do total` : '0% do total';
+    totalGeral > 0
+      ? `${((totalAprovados / totalGeral) * 100).toFixed(1)}% do total`
+      : '0% do total';
 
   return (
     <Stack gap="lg" component="section" aria-labelledby="titulo-dashboard">

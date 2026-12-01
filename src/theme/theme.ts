@@ -1,9 +1,4 @@
-import {
-  createTheme,
-  CSSVariablesResolver,
-  MantineColorsTuple,
-  rem,
-} from '@mantine/core';
+import { createTheme, CSSVariablesResolver, MantineColorsTuple, rem } from '@mantine/core';
 import { StatusTCC } from '../types/choices';
 
 const brandIndigo: MantineColorsTuple = [
@@ -84,9 +79,17 @@ const statusRed: MantineColorsTuple = [
   '#881337',
 ];
 
+interface ChartPalette {
+  grid: string;
+  text: string;
+  surface: string;
+  border: string;
+}
+
 export const SEMANTIC_COLORS: {
   primary: { light: string; dark: string };
   status: { light: Record<StatusTCC, string>; dark: Record<StatusTCC, string> };
+  chart: { light: ChartPalette; dark: ChartPalette };
 } = {
   primary: {
     light: '#4338CA',
@@ -104,6 +107,20 @@ export const SEMANTIC_COLORS: {
       '1': '#56CCF2',
       '2': '#4ADE80',
       '3': '#FB7185',
+    },
+  },
+  chart: {
+    light: {
+      grid: '#E5E7EB',
+      text: '#52525B',
+      surface: '#FFFFFF',
+      border: '#E5E7EB',
+    },
+    dark: {
+      grid: '#27272F',
+      text: '#A1A1AA',
+      surface: '#16161A',
+      border: '#27272F',
     },
   },
 };
